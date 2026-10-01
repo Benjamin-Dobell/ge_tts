@@ -564,12 +564,16 @@ local function onObjectEnterScriptingZone(scriptingTrigger, object)
             local closestPlayerDistanceSq = math.huge
 
             for _, player in ipairs(players) do
+                -- A player without a pointer (a spectator) has no position, and cannot have dropped anything.
                 local pointerPosition = player.getPointerPosition()
-                local distanceSq = Vector3.distanceSquared(objectPosition, pointerPosition)
 
-                if distanceSq < closestPlayerDistanceSq then
-                    closestPlayerColor = player.color
-                    closestPlayerDistanceSq = distanceSq
+                if pointerPosition then
+                    local distanceSq = Vector3.distanceSquared(objectPosition, pointerPosition)
+
+                    if distanceSq < closestPlayerDistanceSq then
+                        closestPlayerColor = player.color
+                        closestPlayerDistanceSq = distanceSq
+                    end
                 end
             end
 
