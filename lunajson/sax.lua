@@ -544,8 +544,15 @@ local function newparser(src, saxtbl)
 		str = str .. sub(json, pos, newpos-1)
 		pos = newpos+1
 
-		if find(str, f_str_ctrl_pat) then
-			parse_error("unescaped control string")
+		-- In MoonSharp (Tabletop Simulator) a string holds UTF-16 code units and a pattern class tests only a
+		-- character's low byte, so a character above U+00FF (e.g. U+201C) can match the class. byte() of such a
+		-- character is 63 ('?'), so it confirms only a real control character (0-31).
+		local ctrlpos = find(str, f_str_ctrl_pat)
+		while ctrlpos do
+			if byte(str, ctrlpos) < 32 then
+				parse_error("unescaped control string")
+			end
+			ctrlpos = find(str, f_str_ctrl_pat, ctrlpos + 1)
 		end
 		if bs then  -- a backslash exists
 			-- We need to grab 4 characters after the escape char,
